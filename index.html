@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apex | Acceso</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+    <div class="auth-box">
+        <div class="logo">APEX</div>
+        <p
+            style="color: var(--dim); margin-bottom: 40px; text-transform: uppercase; font-size: 0.7rem; letter-spacing: 2px;">
+            Elevate Your Performance</p>
+
+        <div class="container" style="width: 100%; max-width: 400px;">
+            <!-- Login Form -->
+            <div id="login-form">
+                <div class="input-group">
+                    <label>Email</label>
+                    <input type="email" id="login-email" placeholder="ej: leonel@apex.com">
+                </div>
+                <div class="input-group">
+                    <label>Contraseña</label>
+                    <input type="password" id="login-pass" placeholder="••••••••">
+                </div>
+                <div id="auth-error"
+                    style="color: var(--error); margin-bottom: 20px; font-size: 0.8rem; display: none;"></div>
+                <button class="btn-primary" onclick="handleLogin()">INICIAR SESIÓN</button>
+                <div class="link-toggle" onclick="toggleAuth()">¿No tienes cuenta? <span>Registrarte</span></div>
+                <div style="margin-top: 30px; font-size: 0.75rem; color: #333;">
+                    Demo Admin: admin@apex.com / admin123
+                </div>
+            </div>
+
+            <!-- Register Form (Hidden by default) -->
+            <div id="register-form" style="display: none;">
+                <div class="input-group">
+                    <label>Nombre Completo</label>
+                    <input type="text" id="reg-name" placeholder="Nombre y Apellido">
+                </div>
+                <div class="input-group">
+                    <label>Email</label>
+                    <input type="email" id="reg-email" placeholder="email@gym.com">
+                </div>
+                <div class="input-group">
+                    <label>Contraseña</label>
+                    <input type="password" id="reg-pass" placeholder="Crea una clave">
+                </div>
+                <button class="btn-primary" onclick="handleRegister()">CREAR CUENTA</button>
+                <div class="link-toggle" onclick="toggleAuth()">¿Ya tienes cuenta? <span>Iniciar sesión</span></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        function toggleAuth() {
+            const loginSection = document.getElementById('login-form');
+            const registerSection = document.getElementById('register-form');
+            if (loginSection.style.display === 'none') {
+                loginSection.style.display = 'block';
+                registerSection.style.display = 'none';
+            } else {
+                loginSection.style.display = 'none';
+                registerSection.style.display = 'block';
+            }
+        }
+
+        async function handleLogin() {
+            const email = document.getElementById('login-email').value;
+            const pass = document.getElementById('login-pass').value;
+            const user = login(email, pass);
+
+            if (user) {
+                if (user.role === 'admin') window.location.href = 'admin.html';
+                else window.location.href = 'member.html';
+            } else {
+                showError('Email o contraseña incorrectos.');
+            }
+        }
+
+        function handleRegister() {
+            const name = document.getElementById('reg-name').value;
+            const email = document.getElementById('reg-email').value;
+            const pass = document.getElementById('reg-pass').value;
+
+            if (name && email && pass) {
+                const user = register(name, email, pass);
+                if (user) {
+                    alert('Cuenta creada con éxito. Ahora puedes iniciar sesión.');
+                    toggleAuth();
+                } else {
+                    showError('Este email ya está registrado.');
+                }
+            } else {
+                showError('Completa todos los campos.');
+            }
+        }
+
+        function showError(msg) {
+            const err = document.getElementById('auth-error');
+            if (err) {
+                err.innerText = msg;
+                err.style.display = 'block';
+                setTimeout(() => { err.style.display = 'none'; }, 4000);
+            } else {
+                alert(msg);
+            }
+        }
+    </script>
+</body>
+
+</html>

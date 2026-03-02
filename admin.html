@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apex | Admin Pro v1.0</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .admin-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: var(--card);
+            border-right: 1px solid var(--border);
+            padding: 30px 20px;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 40px;
+        }
+
+        .nav-btn {
+            width: 100%;
+            text-align: left;
+            background: transparent;
+            border: none;
+            color: var(--dim);
+            padding: 12px 15px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .nav-btn:hover {
+            background: rgba(163, 255, 18, 0.05);
+            color: var(--accent);
+        }
+
+        .nav-btn.active {
+            background: var(--accent-glow);
+            color: var(--accent);
+        }
+
+        .header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .card-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .item-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 20px;
+            transition: 0.2s;
+            position: relative;
+        }
+
+        .item-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-3px);
+        }
+
+        .wizard-layout {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 30px;
+        }
+
+        .exercise-picker {
+            height: 450px;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px;
+            background: #050505;
+        }
+
+        .ex-small-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px;
+            border-bottom: 1px solid #111;
+            font-size: 0.85rem;
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+            scrollbar-width: none;
+        }
+
+        .chip {
+            padding: 6px 14px;
+            background: #1a1a1a;
+            border-radius: 100px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            white-space: nowrap;
+            border: 1px solid transparent;
+        }
+
+        .chip.active {
+            background: var(--accent-glow);
+            color: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .day-box {
+            background: #0a0a0a;
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .ex-in-day {
+            position: relative;
+            background: #111;
+            padding: 15px;
+            border-radius: 12px;
+            margin-top: 10px;
+            border: 1px solid #222;
+        }
+
+        .ex-in-day-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .ex-in-day-grid select,
+        .ex-in-day-grid input {
+            font-size: 0.75rem;
+            padding: 8px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-body {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 35px;
+            width: 95%;
+            max-width: 900px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .ex-card-img {
+            width: 100%;
+            height: 120px;
+            background-size: cover;
+            background-position: center;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            border: 1px solid #333;
+        }
+
+        .mini-label {
+            font-size: 0.65rem;
+            color: var(--dim);
+            text-transform: uppercase;
+            font-weight: 800;
+            margin-bottom: 4px;
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .wizard-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                width: 100%;
+                position: relative;
+                height: auto;
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .admin-layout {
+                flex-direction: column;
+            }
+
+            .header-row {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="admin-layout">
+        <div class="sidebar">
+            <div class="logo"
+                style="font-size: 1.5rem; font-weight: 800; letter-spacing: -1px; margin-bottom: 40px; color: var(--accent);">
+                APEX ADMIN</div>
+            <button class="nav-btn active" id="btn-tab-members" onclick="showTab('members')">👥 Alumnos</button>
+            <button class="nav-btn" id="btn-tab-routines" onclick="showTab('routines')">📋 Rutinas Globales</button>
+            <button class="nav-btn" id="btn-tab-exercises" onclick="showTab('exercises-mgr')">🏋️ Ejercicios &
+                Fotos</button>
+            <button class="nav-btn" onclick="logout()" style="margin-top: 20px; color: #ff4757;">🚪 Cerrar
+                Sesión</button>
+        </div>
+
+        <div class="main-content">
+            <!-- Members Tab -->
+            <div id="tab-members" class="tab-content active">
+                <div class="header-row">
+                    <div>
+                        <h2 style="margin:0">Gestión de Alumnos</h2>
+                        <p style="color:var(--dim); font-size:0.9rem">Administra tus clientes y sus planes.</p>
+                    </div>
+                    <button class="btn-primary" style="width: auto; padding: 12px 25px;" onclick="openAddMember()">+
+                        Nuevo Alumno</button>
+                </div>
+                <div class="card-list" id="members-list"></div>
+            </div>
+
+            <!-- Routines Tab -->
+            <div id="tab-routines" class="tab-content">
+                <div class="header-row">
+                    <div>
+                        <h2 style="margin:0">Rutinas Prediseñadas</h2>
+                        <p style="color:var(--dim); font-size:0.9rem">Modelos globales para asignar rápido.</p>
+                    </div>
+                    <button class="btn-primary" style="width: auto; padding: 12px 25px;" onclick="openRoutineWizard()">+
+                        Crear Rutina</button>
+                </div>
+                <div class="card-list" id="routines-list"></div>
+            </div>
+
+            <!-- Exercises Tab -->
+            <div id="tab-exercises-mgr" class="tab-content">
+                <div class="header-row">
+                    <div>
+                        <h2 style="margin:0">Biblioteca de Ejercicios</h2>
+                        <p style="color:var(--dim); font-size:0.9rem">Crea y edita el catálogo de movimientos.</p>
+                    </div>
+                    <button class="btn-primary" style="width: auto; padding: 12px 25px;" onclick="openAddExercise()">+
+                        Nuevo Ejercicio</button>
+                </div>
+                <div
+                    style="background:var(--card); padding:20px; border-radius:20px; border:1px solid var(--border); margin-bottom:30px; display: flex; align-items: center; gap: 20px;">
+                    <div style="flex:1">
+                        <h3 style="color:var(--accent); font-size:0.9rem; margin:0;">ImgBB Key</h3>
+                        <p style="color:var(--dim); font-size:0.75rem; margin-top:5px;">Para alojamiento de fotos
+                            reales.</p>
+                    </div>
+                    <input type="text" id="imgbb-key" placeholder="API KEY de ImgBB" style="flex:2; margin:0;">
+                </div>
+                <div class="card-list" id="full-exercises-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Member -->
+    <div class="modal" id="modal-member">
+        <div class="modal-body" style="max-width: 500px;">
+            <h3 id="member-modal-title">Registrar Alumno</h3>
+            <div class="input-group">
+                <label>Nombre y Apellido</label><input type="text" id="m-name">
+            </div>
+            <div class="input-group">
+                <label>DNI</label><input type="text" id="m-dni">
+            </div>
+            <div class="input-group">
+                <label>Email Access</label><input type="email" id="m-email">
+            </div>
+            <div class="input-group">
+                <label>Password</label><input type="password" id="m-pass" placeholder="Clave inicial">
+            </div>
+            <div class="input-group">
+                <label>Rutina Asignada</label>
+                <select id="m-routine-select">
+                    <option value="">Sin rutina</option>
+                </select>
+            </div>
+            <button class="btn-primary" onclick="saveNewMember()">GUARDAR CONFIGURACIÓN</button>
+            <button class="btn-primary" style="background: transparent; color: #555; margin-top:10px"
+                onclick="closeModals()">Cancelar</button>
+        </div>
+    </div>
+
+    <!-- Modal: Routine Wizard PRO -->
+    <div class="modal" id="modal-routine">
+        <div class="modal-body" style="max-width: 1000px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px">
+                <h3 style="margin:0">Planificador de Rutinas v1.0</h3>
+                <input type="text" id="r-name" placeholder="Nombre (Lunes a Viernes, etc)"
+                    style="width:300px; margin:0">
+            </div>
+
+            <div class="wizard-layout">
+                <div>
+                    <div
+                        style="background:#111; padding:15px; border-radius:15px; border:1px solid #222; display:flex; gap:15px; align-items:center; margin-bottom:20px;">
+                        <span style="font-weight:800; color:var(--accent); font-size:0.8rem;">CALENDARIO SEMANAL (7
+                            DÍAS)</span>
+                        <div style="flex:1"></div>
+                        <label>Rest Global (s):</label>
+                        <input type="number" id="r-global-rest" value="90" style="width:70px; margin:0; padding:5px">
+                    </div>
+                    <div id="days-container" style="max-height: 500px; overflow-y: auto;"></div>
+                </div>
+                <div>
+                    <label class="mini-label">Biblioteca</label>
+                    <div class="filter-bar" id="zone-filters"></div>
+                    <input type="text" id="ex-search" placeholder="Buscar..." onkeyup="renderLib()"
+                        style="margin-bottom:10px;">
+                    <div class="exercise-picker" id="lib-exercises"></div>
+                </div>
+            </div>
+            <div style="margin-top:25px; padding-top:20px; border-top:1px solid #222; display:flex; gap:10px;">
+                <button class="btn-primary" onclick="finishRoutine()">GENERAR PLAN PROFESIONAL</button>
+                <button class="btn-primary" style="background:transparent; color:#555;"
+                    onclick="closeModals()">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Exercise -->
+    <div class="modal" id="modal-exercise">
+        <div class="modal-body" style="max-width: 500px;">
+            <h3 id="ex-modal-title">Ejercicio</h3>
+            <div class="input-group">
+                <label>Nombre</label><input type="text" id="ex-new-name">
+            </div>
+            <div class="input-group">
+                <label>Zona</label>
+                <select id="ex-new-zone">
+                    <option>Pecho</option>
+                    <option>Espalda</option>
+                    <option>Piernas</option>
+                    <option>Brazos</option>
+                    <option>Hombros</option>
+                    <option>Core</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>Máquina</label><select id="ex-new-machine"></select>
+            </div>
+            <div class="input-group">
+                <label>Foto</label><input type="file" id="ex-new-img" accept="image/*">
+            </div>
+            <div id="upload-status" style="display:none; color:var(--accent); font-size:0.8rem; margin-bottom:10px;">
+                Enviando a la nube...</div>
+            <button class="btn-primary" id="btn-save-ex" onclick="saveNewExercise()">GUARDAR CAMBIOS</button>
+            <button class="btn-primary" style="background:transparent; color:#555; margin-top:10px"
+                onclick="closeModals()">Cancelar</button>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        let currentEditingUser = null;
+        let currentEditingExId = null;
+        let currentEditingRoutineName = null;
+        let selectedDay = 1;
+        let activeZone = 'Todos';
+        let routineInProgress = { days: [] };
+        const weekdayNames = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
+
+        function showTab(t) {
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(`tab-${t}`).classList.add('active');
+            const bt = document.getElementById(`btn-tab-${t.split('-')[0]}`);
+            if (bt) bt.classList.add('active');
+            if (t === 'members') renderMembers();
+            if (t === 'routines') renderRoutines();
+            if (t === 'exercises-mgr') renderFullLib();
+        }
+
+        function renderMembers() {
+            const l = document.getElementById('members-list'); l.innerHTML = '';
+            getAllMembers().forEach(m => {
+                const c = document.createElement('div'); c.className = 'item-card';
+                c.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; align-items:start;">
+                        <div><h4>${m.name}</h4><p style="font-size:0.8rem; color:var(--dim)">${m.email}</p></div>
+                        <div style="display:flex; flex-direction:column; gap:8px;">
+                            <button onclick="editMember('${m.email}')" style="background:#222; color:var(--accent); border:none; padding:5px 12px; border-radius:8px; cursor:pointer; font-weight:800; font-size:0.75rem;">EDITAR</button>
+                            <button onclick="confirmDelete('${m.email}')" style="background:#200; color:#ff4757; border:none; padding:5px 12px; border-radius:8px; cursor:pointer; font-weight:800; font-size:0.75rem;">BORRAR</button>
+                        </div>
+                    </div>
+                    <div style="margin-top:20px; padding:10px; background:#111; border-radius:10px; color:var(--accent); font-size:0.8rem; border-left:3px solid var(--accent)">
+                        ${m.routine ? '📋 ' + m.routine.name : '⚠️ Sin Plan'}
+                    </div>
+                `;
+                l.appendChild(c);
+            });
+        }
+
+        function renderRoutines() {
+            const l = document.getElementById('routines-list'); l.innerHTML = '';
+            getRoutines().forEach(r => {
+                const c = document.createElement('div'); c.className = 'item-card';
+                c.innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:start;">
+                    <div>
+                        <h4>${r.name}</h4>
+                        <span style="color:var(--accent); font-size:0.75rem;">${r.days.length} DÍAS</span>
+                    </div>
+                    <div style="display:flex; flex-direction:column; gap:8px;">
+                        <button onclick="editRoutine('${r.name}')" style="background:#222; color:var(--accent); border:none; padding:5px 12px; border-radius:8px; cursor:pointer; font-weight:800; font-size:0.75rem;">EDITAR</button>
+                        <button onclick="confirmDeleteRoutine('${r.name}')" style="background:#200; color:#ff4757; border:none; padding:5px 12px; border-radius:8px; cursor:pointer; font-weight:800; font-size:0.75rem;">BORRAR</button>
+                    </div>
+                </div>`;
+                l.appendChild(c);
+            });
+        }
+
+        function confirmDeleteRoutine(name) { if (confirm('¿Borrar esta rutina global?')) { deleteRoutine(name); renderRoutines(); } }
+
+        function renderFullLib() {
+            const l = document.getElementById('full-exercises-list'); l.innerHTML = '';
+            getFullExerciseLib().forEach(ex => {
+                const c = document.createElement('div'); c.className = 'item-card';
+                const img = ex.img ? `<div class="ex-card-img" style="background-image:url('${ex.img}'); filter:grayscale(1) contrast(1.2)"></div>` : '<div class="ex-card-img" style="background:#111;"></div>';
+                c.innerHTML = `${img}<h4>${ex.name}</h4><p style="font-size:0.7rem; color:var(--dim)">${ex.zone} | ${ex.machine}</p>
+                <button onclick="editEx(${ex.id})" style="position:absolute; bottom:20px; right:20px; background:#222; border:none; color:var(--accent); padding:5px 10px; border-radius:8px; cursor:pointer;">✎</button>`;
+                l.appendChild(c);
+            });
+        }
+
+        // --- Logic Handlers ---
+        function openAddMember() {
+            currentEditingUser = null;
+            document.getElementById('m-email').disabled = false;
+            document.getElementById('m-pass').value = '';
+            document.getElementById('member-modal-title').innerText = "Nuevo Alumno";
+            const s = document.getElementById('m-routine-select'); s.innerHTML = '<option value="">Sin rutina</option>';
+            getRoutines().forEach(r => s.innerHTML += `<option value="${r.name}">${r.name}</option>`);
+            document.getElementById('modal-member').style.display = 'flex';
+        }
+
+        function editMember(e) {
+            const m = getAllMembers().find(u => u.email === e); if (!m) return;
+            currentEditingUser = e;
+            document.getElementById('m-name').value = m.name;
+            document.getElementById('m-dni').value = m.dni;
+            document.getElementById('m-email').value = m.email;
+            document.getElementById('m-email').disabled = true;
+            document.getElementById('m-pass').value = m.pass;
+            const s = document.getElementById('m-routine-select'); s.innerHTML = '<option value="">Sin rutina</option>';
+            getRoutines().forEach(r => s.innerHTML += `<option value="${r.name}" ${m.routine && m.routine.name === r.name ? 'selected' : ''}>${r.name}</option>`);
+            document.getElementById('modal-member').style.display = 'flex';
+            document.getElementById('member-modal-title').innerText = "Editar Alumno";
+        }
+
+        function saveNewMember() {
+            const email = document.getElementById('m-email').value;
+            const pass = document.getElementById('m-pass').value; if (!email || !pass) return alert('Email y Clave obligatorios');
+            const d = { name: document.getElementById('m-name').value, dni: document.getElementById('m-dni').value, email, pass, phone: '' };
+            const rN = document.getElementById('m-routine-select').value;
+            if (rN) d.routine = getRoutines().find(r => r.name === rN);
+            if (currentEditingUser) updateMember(currentEditingUser, d); else registerMember(d);
+            closeModals(); renderMembers();
+        }
+
+        function confirmDelete(e) { if (confirm('¿Borrar definitivamente?')) { deleteMember(e); renderMembers(); } }
+
+        function openRoutineWizard() {
+            currentEditingRoutineName = null;
+            routineInProgress = { days: [] }; selectedDay = 1;
+            document.getElementById('r-name').value = '';
+            document.getElementById('r-global-rest').value = 90;
+            document.getElementById('modal-routine').style.display = 'flex';
+            generateDayInputs(); renderLib(); renderZones();
+        }
+
+        function editRoutine(name) {
+            const r = getRoutines().find(rx => rx.name === name); if (!r) return;
+            currentEditingRoutineName = name;
+
+            // Ensure exactly 7 days
+            const days = JSON.parse(JSON.stringify(r.days));
+            while (days.length < 7) {
+                days.push({ title: weekdayNames[days.length], exercises: [] });
+            }
+
+            routineInProgress = { ...r, days: days.slice(0, 7) };
+            selectedDay = 1;
+            document.getElementById('r-name').value = r.name;
+            document.getElementById('r-global-rest').value = r.restBetweenEx || 90;
+            document.getElementById('modal-routine').style.display = 'flex';
+            generateDayInputs(); renderLib(); renderZones();
+        }
+
+        function generateDayInputs() {
+            const dr = document.getElementById('days-container'); dr.innerHTML = '';
+            for (let i = 0; i < 7; i++) {
+                const dayName = weekdayNames[i];
+                if (!routineInProgress.days[i]) routineInProgress.days[i] = { title: dayName, exercises: [] };
+
+                dr.innerHTML += `
+                    <div class="day-box">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <b style="color:${selectedDay === (i + 1) ? 'var(--accent)' : 'var(--dim)'}">${dayName.toUpperCase()}</b>
+                            <button class="btn-primary" onclick="selectedDay=${i + 1}; generateDayInputs()" style="width:auto; padding:5px 12px; font-size:0.65rem; background:${selectedDay === (i + 1) ? '#fff' : '#222'}; color:${selectedDay === (i + 1) ? '#000' : '#fff'}">AÑADIR AQUÍ</button>
+                        </div>
+                        <div id="day-ex-${i + 1}" style="margin-top:10px"></div>
+                        ${routineInProgress.days[i].exercises.length === 0 ? '<p style="color:#333; font-size:0.7rem; margin-top:10px; margin-bottom:0;">Descanso Activo / Sin ejercicios</p>' : ''}
+                    </div>
+                `;
+                routineInProgress.days[i].exercises.forEach((ex, idx) => renderExInWizard(i + 1, ex, idx));
+            }
+        }
+
+        function renderZones() {
+            const zs = ['Todos', 'Pecho', 'Espalda', 'Piernas', 'Brazos', 'Hombros', 'Core'];
+            document.getElementById('zone-filters').innerHTML = zs.map(z => `<div class="chip ${z === activeZone ? 'active' : ''}" onclick="activeZone='${z}'; renderLib(); renderZones();">${z}</div>`).join('');
+        }
+
+        function renderLib() {
+            const l = document.getElementById('lib-exercises'); l.innerHTML = '';
+            const s = document.getElementById('ex-search').value.toLowerCase();
+            getFullExerciseLib().filter(e => (activeZone === 'Todos' || e.zone === activeZone) && e.name.toLowerCase().includes(s)).forEach(e => {
+                l.innerHTML += `<div class="ex-small-card"><span>${e.icon} ${e.name}</span><button onclick="addExToDay('${e.name}', '${e.machine}')">+</button></div>`;
+            });
+        }
+
+        function addExToDay(n, m) {
+            const dIdx = selectedDay - 1;
+            if (!routineInProgress.days[dIdx]) routineInProgress.days[dIdx] = { title: `Día ${selectedDay}`, exercises: [] };
+            const nE = { name: n, machine: m, tracking: 'reps', sets: 3, reps: '10-12', rest: 60, weight: '-', done: false, using: false };
+            routineInProgress.days[dIdx].exercises.push(nE);
+            generateDayInputs();
+        }
+
+        function renderExInWizard(dN, ex, eI) {
+            const c = document.getElementById(`day-ex-${dN}`);
+            const div = document.createElement('div'); div.className = 'ex-in-day';
+            div.innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <b style="font-size:0.8rem">${ex.name}</b>
+                    <button onclick="removeExFromDay(${dN}, ${eI})" style="background:none; border:none; color:#ff4757; cursor:pointer">×</button>
+                </div>
+                <div class="ex-in-day-grid">
+                    <div><label class="mini-label">Tipo</label>
+                        <select onchange="updateExInWizard(${dN}, ${eI}, 'tracking', this.value)">
+                            <option value="reps" ${ex.tracking === 'reps' ? 'selected' : ''}>Reps</option>
+                            <option value="time" ${ex.tracking === 'time' ? 'selected' : ''}>Tiempo</option>
+                        </select>
+                    </div>
+                    <div><label class="mini-label">Series</label><input type="number" value="${ex.sets}" onchange="updateExInWizard(${dN}, ${eI}, 'sets', this.value)"></div>
+                    <div><label class="mini-label">${ex.tracking === 'reps' ? 'Reps' : 'Objetivo'}</label><input type="text" value="${ex.reps}" onchange="updateExInWizard(${dN}, ${eI}, 'reps', this.value)"></div>
+                    <div><label class="mini-label">Descanso</label><input type="number" value="${ex.rest}" onchange="updateExInWizard(${dN}, ${eI}, 'rest', this.value)"></div>
+                </div>
+            `;
+            c.appendChild(div);
+        }
+
+        function updateExInWizard(dN, eI, f, v) { routineInProgress.days[dN - 1].exercises[eI][f] = v; if (f === 'tracking') generateDayInputs(); }
+        function removeExFromDay(dN, eI) { routineInProgress.days[dN - 1].exercises.splice(eI, 1); generateDayInputs(); }
+
+        function openAddExercise() {
+            currentEditingExId = null;
+            document.getElementById('ex-modal-title').innerText = "Nuevo Ejercicio";
+            document.getElementById('ex-new-name').value = '';
+            document.getElementById('ex-new-img').value = '';
+            const ms = Object.keys(JSON.parse(localStorage.getItem('machines')));
+            const sel = document.getElementById('ex-new-machine');
+            sel.innerHTML = ms.map(m => `<option>${m}</option>`).join('');
+            document.getElementById('modal-exercise').style.display = 'flex';
+        }
+
+        function editEx(id) {
+            const ex = getFullExerciseLib().find(e => e.id === id);
+            if (!ex) return;
+            currentEditingExId = id;
+            document.getElementById('ex-modal-title').innerText = "Editar Ejercicio";
+            document.getElementById('ex-new-name').value = ex.name;
+            document.getElementById('ex-new-zone').value = ex.zone;
+            const ms = Object.keys(JSON.parse(localStorage.getItem('machines')));
+            const sel = document.getElementById('ex-new-machine');
+            sel.innerHTML = ms.map(m => `<option ${m === ex.machine ? 'selected' : ''}>${m}</option>`).join('');
+            document.getElementById('modal-exercise').style.display = 'flex';
+        }
+
+        async function saveNewExercise() {
+            const name = document.getElementById('ex-new-name').value;
+            const zone = document.getElementById('ex-new-zone').value;
+            const machine = document.getElementById('ex-new-machine').value;
+            const file = document.getElementById('ex-new-img').files[0];
+            const apiKey = document.getElementById('imgbb-key').value;
+
+            let imgUrl = "";
+            if (file && apiKey) {
+                document.getElementById('upload-status').style.display = 'block';
+                imgUrl = await uploadToImgBB(file, apiKey);
+                document.getElementById('upload-status').style.display = 'none';
+            }
+
+            const data = { name, zone, machine };
+            if (imgUrl) data.img = imgUrl;
+
+            if (currentEditingExId) {
+                updateCustomExercise(currentEditingExId, data);
+            } else {
+                addCustomExercise(data);
+            }
+
+            closeModals();
+            renderFullLib();
+        }
+
+        function finishRoutine() {
+            const n = document.getElementById('r-name').value; if (!n) return alert('Nombre necesario');
+            routineInProgress.name = n;
+            routineInProgress.restBetweenEx = document.getElementById('r-global-rest').value;
+
+            if (currentEditingRoutineName) {
+                updateRoutine(currentEditingRoutineName, routineInProgress);
+                alert('Misión Cumplida: Rutina Actualizada ✅');
+            } else {
+                saveRoutine(routineInProgress);
+                alert('Plan v1.0 Guardado!');
+            }
+            closeModals(); renderRoutines();
+        }
+
+        function closeModals() { document.querySelectorAll('.modal').forEach(m => m.style.display = 'none'); }
+        function logout() { localStorage.removeItem('currentUser'); window.location.href = 'index.html'; }
+
+        window.addEventListener('DOMContentLoaded', () => showTab('members'));
+    </script>
+</body>
+
+</html>
